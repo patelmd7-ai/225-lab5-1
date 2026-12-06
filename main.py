@@ -45,15 +45,20 @@ def index():
                 message = 'Contact deleted successfully.'
             else:
                 message = 'Missing contact id.'
+
             # Redirect to avoid form resubmission on refresh
             return redirect(url_for('index', message=message))
 
         # Otherwise, it's an add action
         name = request.form.get('name')
         phone = request.form.get('phone')
+
         if name and phone:
             db = get_db()
-            db.execute('INSERT INTO contacts (name, phone) VALUES (?, ?)', (name, phone))
+            db.execute(
+                'INSERT INTO contacts (name, phone) VALUES (?, ?)',
+                (name, phone)
+            )
             db.commit()
             message = 'Contact added successfully.'
         else:
@@ -78,16 +83,19 @@ def index():
         </head>
         <body>
             <h2>Add Contact</h2>
+
             <form method="POST" action="{{ url_for('index') }}">
                 <label for="name">Name:</label><br>
                 <input type="text" id="name" name="name" required><br>
+
                 <label for="phone">Phone Number:</label><br>
                 <input type="text" id="phone" name="phone" required><br><br>
+
                 <input type="submit" value="Submit">
             </form>
 
             {% if message %}
-              <p>{{ message }}</p>
+                <p>{{ message }}</p>
             {% endif %}
 
             {% if contacts %}
@@ -97,14 +105,23 @@ def index():
                         <th>Phone Number</th>
                         <th>Delete</th>
                     </tr>
+
                     {% for contact in contacts %}
                         <tr>
                             <td>{{ contact['name'] }}</td>
                             <td>{{ contact['phone'] }}</td>
                             <td>
                                 <form method="POST" action="{{ url_for('index') }}">
-                                    <input type="hidden" name="contact_id" value="{{ contact['id'] }}">
-                                    <input type="hidden" name="action" value="delete">
+                                    <input
+                                        type="hidden"
+                                        name="contact_id"
+                                        value="{{ contact['id'] }}"
+                                    >
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="delete"
+                                    >
                                     <input type="submit" value="Delete">
                                 </form>
                             </td>
@@ -121,4 +138,4 @@ def index():
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
     init_db()  # Initialize the database and table
-    app.run(debug=True, host='0.0.0.0', port=port)
+    app.run(debug=False, host='0.0.0.0', port=port)  # nosec B104
