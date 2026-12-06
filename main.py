@@ -5,7 +5,7 @@ import os
 app = Flask(__name__)
 
 # Database file path
-DATABASE = '/data/demo.db'
+DATABASE = '/data/lab5-demo.db'
 
 def get_db():
     db = sqlite3.connect(DATABASE)
